@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>tf2_basics</name>
+  <version>1.0.0</version>
+  <description>tf2 worked examples from day 3 of the course: a static transform
+  chain in RViz, a transform lookup, and transforming a PoseStamped between
+  frames.</description>
+  <maintainer email="mithun14leo@gmail.com">root</maintainer>
+  <license>Apache-2.0</license>
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <depend>rclpy</depend>
+  <depend>tf2_ros</depend>
+  <!-- Both are imported by pose_example.py but were never declared. -->
+  <depend>tf2_geometry_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <!-- pose_example.py imports tf_transformations. Not installed by default:
+       sudo apt install ros-jazzy-tf-transformations -->
+  <depend>tf_transformations</depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+  
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

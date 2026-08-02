@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Task 4 combined launch: robot + camera + AprilTag + planning scene.
+  This is the full stack MINUS the motion server and the teaching node - use
+  robot_launcher/welding.launch.xml for the complete Task 7 system.
+
+    ros2 launch robot_environment safety.launch.xml
+    ros2 launch robot_environment safety.launch.xml sim:=false tag_id:=2
+
+  Fixed here versus the original:
+    * $(arg x) -> $(var x). $(arg ...) is ROS 1 syntax; in ROS 2 it fails at
+      parse time, so this file could never be launched at all.
+    * The AprilTag include pointed at $(find-pkg-share apriltag_ros), but
+      track_apriltag.launch lives in camera_bringup. Wrong package, and the
+      binary apriltag_ros install ships no such file.
+    * webcam.launch was included directly AND again via track_apriltag, so two
+      usb_cam nodes fought over /dev/video0 and two RViz windows opened.
+-->
+<launch>
+  <arg name="sim"          default="true"/>
+  <arg name="launch_rviz"  default="true"/>
+  <arg name="ur_type"      default="ur7e"/>
+  <arg name="robot_ip"     default="192.168.56.101"/>
+  <arg name="video_device" default="/dev/video0"/>
+  <arg name="tag_id"       default="0"/>
+  <arg name="tag_size"     default="0.025"/>
+  <arg name="tag_frame"    default="marker_pose"/>
+
+  <include file="$(find-pkg-share robot_launcher)/launch/launch_robot.launch.xml">
+    <arg name="sim"         value="$(var sim)"/>
+    <arg name="launch_rviz" value="$(var launch_rviz)"/>
+    <arg name="ur_type"     value="$(var ur_type)"/>
+    <arg name="robot_ip"    value="$(var robot_ip)"/>
+  </include>
+
+  <!-- Includes webcam.launch.xml itself - do not also include it here. -->
+  <include file="$(find-pkg-share camera_bringup)/launch/track_apriltag.launch.xml">
+    <arg name="video_device" value="$(var video_device)"/>
+    <arg name="tag_id"       value="$(var tag_id)"/>
+    <arg name="tag_size"     value="$(var tag_size)"/>
+    <arg name="tag_frame"    value="$(var tag_frame)"/>
+    <arg name="launch_rviz"  value="false"/>
+  </include>
+
+  <include file="$(find-pkg-share robot_environment)/launch/scene_setup.launch.xml">
+    <arg name="ur_type" value="$(var ur_type)"/>
+  </include>
+</launch>

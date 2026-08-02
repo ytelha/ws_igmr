@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Task 7 - the whole system, one command, no hardcoded values.
+
+    # simulation, everything default
+    ros2 launch robot_launcher welding.launch.xml
+
+    # real robot, a different tag, a larger safety standoff
+    ros2 launch robot_launcher welding.launch.xml sim:=false tag_id:=2 z_offset:=0.08
+
+    # see every knob without starting anything (-s = show arguments)
+    ros2 launch -s robot_launcher welding.launch.xml
+
+  Then, from a second terminal:
+    ros2 service call /teaching_node/capture std_srvs/srv/Trigger
+    ros2 service call /teaching_node/list    std_srvs/srv/Trigger
+    ros2 service call /teaching_node/execute std_srvs/srv/Trigger
+
+  sim:=true is not optional while you are learning. With sim:=false the real
+  arm moves. Check the argument every single time before pressing Enter.
+-->
+<launch>
+  <!-- ============================ robot ============================== -->
+  <arg name="sim"          default="true"
+       description="true = mock hardware. false = the real arm moves."/>
+  <arg name="launch_rviz"  default="true"/>
+  <arg name="ur_type"      default="ur7e"/>
+  <arg name="robot_ip"     default="192.168.56.101"/>
+
+  <!-- ========================== perception =========================== -->
+  <arg name="video_device" default="/dev/video0"/>
+  <arg name="tag_id"       default="0"/>
+  <arg name="tag_size"     default="0.025" description="Tag edge length in metres."/>
+  <arg name="tag_family"   default="Standard41h12"/>
+  <arg name="tag_frame"    default="marker_pose"/>
+  <arg name="rectify"      default="false"/>
+
+  <!-- ============================ motion ============================= -->
+  <arg name="tool_link"    default="tool0"
+       description="Robot link the Cartesian goals apply to. Must be a link in
+                    the URDF - a tf-only frame cannot be planned for."/>
+  <arg name="nozzle_length" default="0.10"
+       description="tool0 to nozzle tip, in metres. Measured from
+                    welding_nozzle.stl (99 mm) plus the 1 mm mounting gap."/>
+  <arg name="z_offset"     default="0.05"
+       description="Safety standoff of the nozzle TIP above the taught plane."/>
+  <arg name="velocity_scaling"     default="0.2"
+       description="Joint velocity scaling. The safety brief requires 0.2 for
+                    first motions on real hardware."/>
+  <arg name="acceleration_scaling" default="0.2"/>
+  <arg name="segment_type" default="linear"
+       description="Motion primitive for the weld segments: linear | ptp."/>
+  <arg name="allow_ompl_fallback" default="false"
+       description="Retry a failed LIN with OMPL. The resulting path is NOT
+                    straight, so leave this off for real welds."/>
+  <arg name="use_keyboard" default="false"
+       description="Also offer an input() prompt in the node's terminal.
+                    Needs a real TTY; the services work everywhere."/>
+
+  <!-- ===================== robot + MoveIt (Task 1) ==================== -->
+  <include file="$(find-pkg-share robot_launcher)/launch/launch_robot.launch.xml">
+    <arg name="sim"         value="$(var sim)"/>
+    <arg name="launch_rviz" value="$(var launch_rviz)"/>
+    <arg name="ur_type"     value="$(var ur_type)"/>
+    <arg name="robot_ip"    value="$(var robot_ip)"/>
+  </include>
+
+  <!-- ============= camera + AprilTag + mount TF (Tasks 2, 3) ========== -->
+  <include file="$(find-pkg-share camera_bringup)/launch/track_apriltag.launch.xml">
+    <arg name="video_device" value="$(var video_device)"/>
+    <arg name="tag_id"       value="$(var tag_id)"/>
+    <arg name="tag_size"     value="$(var tag_size)"/>
+    <arg name="tag_family"   value="$(var tag_family)"/>
+    <arg name="tag_frame"    value="$(var tag_frame)"/>
+    <arg name="rectify"      value="$(var rectify)"/>
+    <arg name="launch_rviz"  value="false"/>
+  </include>
+
+  <!-- ==================== planning scene (Task 4) ===================== -->
+  <include file="$(find-pkg-share robot_environment)/launch/scene_setup.launch.xml">
+    <arg name="ur_type"   value="$(var ur_type)"/>
+    <arg name="tool_link" value="$(var tool_link)"/>
+  </include>
+
+  <!-- Nozzle tip as a tf frame. This is for LOOKING at the tip in RViz and
+       for tf2_echo checks; MoveIt cannot plan for it, because it is not a
+       link in the robot model. That is why the teaching node commands
+       tool_link and subtracts nozzle_length itself. -->
+  <node pkg="tf2_ros" exec="static_transform_publisher" name="nozzle_tip_tf"
+        args="--x 0 --y 0 --z $(var nozzle_length)
+              --roll 0 --pitch 0 --yaw 0
+              --frame-id $(var tool_link) --child-frame-id nozzle_tip"/>
+
+  <!-- =================== motion action server (Task 5) ================ -->
+  <node pkg="ur_mover" exec="welding_path_server" name="welding_path_server"
+        output="screen">
+    <param name="ur_type"              value="$(var ur_type)"/>
+    <param name="tool_link"            value="$(var tool_link)"/>
+    <param name="velocity_scaling"     value="$(var velocity_scaling)"/>
+    <param name="acceleration_scaling" value="$(var acceleration_scaling)"/>
+    <param name="allow_ompl_fallback"  value="$(var allow_ompl_fallback)"/>
+  </node>
+
+  <!-- ===================== teaching node (Task 6) ===================== -->
+  <node pkg="ur_mover" exec="teaching_node" name="teaching_node" output="screen">
+    <param name="marker_frame"         value="$(var tag_frame)"/>
+    <param name="tool_link"            value="$(var tool_link)"/>
+    <param name="nozzle_length"        value="$(var nozzle_length)"/>
+    <param name="z_offset"             value="$(var z_offset)"/>
+    <param name="segment_type"         value="$(var segment_type)"/>
+    <param name="velocity_scaling"     value="$(var velocity_scaling)"/>
+    <param name="acceleration_scaling" value="$(var acceleration_scaling)"/>
+    <param name="use_keyboard"         value="$(var use_keyboard)"/>
+  </node>
+</launch>

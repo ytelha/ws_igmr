@@ -1,0 +1,5 @@
+<launch>
+    <node pkg="rviz2" exec="rviz2" name="rviz" args="-d $(find-pkg-share tf2_basics)/config/basic-tf.rviz"/>
+    <node pkg="tf2_ros" exec="static_transform_publisher" args="--frame-id map --child-frame-id base_link --x 0.2 --y 0.3 --z 0.4 --roll 0 --pitch 0 --yaw 0"/>
+    <node pkg="tf2_ros" exec="static_transform_publisher" args="--frame-id base_link --child-frame-id my_new_frame --x -0.5 --y 0.4 --z -0.5 --yaw 3.1415"/>
+</launch>

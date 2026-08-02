@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ur_mover</name>
+  <version>1.0.0</version>
+  <description>Motion half of the AprilTag-guided welding project: a
+  WeldingPath action server that plans and executes a taught Cartesian path
+  with the Pilz industrial planner (Task 5), and the teaching node that turns
+  AprilTag detections into validated tool goal poses (Task 6).</description>
+  <maintainer email="hy776006@igmr.rwth-aachen.de">training</maintainer>
+  <license>Apache-2.0</license>
+
+  <!-- Core -->
+  <depend>rclpy</depend>
+  <depend>welding_common</depend>
+  <depend>welding_robot_msgs</depend>
+
+  <!-- MoveIt: MoveItPy, the config builder, and the message/service types -->
+  <depend>moveit_py</depend>
+  <depend>moveit_configs_utils</depend>
+  <depend>moveit_msgs</depend>
+
+  <!-- Messages used directly by the two nodes -->
+  <depend>geometry_msgs</depend>
+  <depend>shape_msgs</depend>
+  <depend>std_srvs</depend>
+
+  <!-- tf2, used by the teaching node to place the tag in the robot base frame -->
+  <depend>tf2_ros</depend>
+  <depend>tf2_msgs</depend>
+
+  <!-- Pilz PTP/LIN/CIRC primitives. Without this the LINEAR and CIRCLE
+       segment types have no planner plugin and every weld segment fails. -->
+  <exec_depend>pilz_industrial_motion_planner</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

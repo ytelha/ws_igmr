@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>robot_launcher</name>
+  <version>1.0.0</version>
+  <description>Bring-up package for the IGMR welding project: launch_robot
+  (UR driver + MoveIt, Task 1) and welding.launch.xml, the single top-level
+  launch file that starts the entire system (Task 7).</description>
+  <maintainer email="hy776006@igmr.rwth-aachen.de">training</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>ur_robot_driver</depend>
+  <depend>ur_moveit_config</depend>
+
+  <!-- welding.launch.xml starts nodes from all of these. They were missing,
+       so rosdep install on a clean machine did not pull them in and the
+       top-level launch failed with "package not found" at run time. -->
+  <exec_depend>camera_bringup</exec_depend>
+  <exec_depend>robot_environment</exec_depend>
+  <exec_depend>ur_mover</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+  
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Minimal static transform, kept as a teaching example.
+  Inspect the result with:  ros2 run tf2_tools view_frames
+-->
+<launch>
+  <node pkg="tf2_ros" exec="static_transform_publisher" name="frame_example"
+        args="--x 0 --y 0 --z 1 --roll 0 --pitch 0 --yaw 0
+              --frame-id parent_link --child-frame-id child_link"/>
+</launch>

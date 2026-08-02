@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Task 1 - bring up the UR arm and MoveIt.
+
+  Simulation:   ros2 launch robot_launcher launch_robot.launch.xml
+  Real robot:   ros2 launch robot_launcher launch_robot.launch.xml sim:=false
+
+  sim:=true swaps in mock hardware, so nothing physical moves. Check this
+  argument every single time before pressing Enter.
+-->
+<launch>
+  <arg name="sim"         default="true"
+       description="true = mock hardware (nothing moves). false = drive the real arm."/>
+  <arg name="launch_rviz" default="true"
+       description="Start RViz with the MoveIt MotionPlanning display."/>
+
+  <!-- Was hardcoded in a <let>, so changing robot or IP meant editing the
+       file. Both are now overridable on the command line. -->
+  <arg name="ur_type"   default="ur7e"
+       description="UR model, e.g. ur3e / ur5e / ur7e / ur10e."/>
+  <arg name="robot_ip"  default="192.168.56.101"
+       description="Address of the real controller. Ignored when sim:=true."/>
+
+  <!-- Driver: ros2_control, the controllers, and the robot description. -->
+  <include file="$(find-pkg-share ur_robot_driver)/launch/ur_control.launch.py">
+    <arg name="ur_type"            value="$(var ur_type)"/>
+    <arg name="robot_ip"           value="$(var robot_ip)"/>
+    <arg name="use_mock_hardware"  value="$(var sim)"/>
+    <!-- RViz is owned by the MoveIt launch below, never by the driver: the
+         driver's RViz has no MotionPlanning display. -->
+    <arg name="launch_rviz"        value="false"/>
+  </include>
+
+  <!-- move_group: planning scene, planning pipelines, IK.
+       RViz is started from *here* rather than as a standalone node. Started
+       independently it races move_group, and the MotionPlanning display then
+       comes up empty because the robot description was not there yet. -->
+  <include file="$(find-pkg-share ur_moveit_config)/launch/ur_moveit.launch.py">
+    <arg name="ur_type"     value="$(var ur_type)"/>
+    <arg name="launch_rviz" value="$(var launch_rviz)"/>
+  </include>
+</launch>

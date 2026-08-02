@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>camera_bringup</name>
+  <version>1.0.0</version>
+  <description>Camera and AprilTag bring-up (Tasks 2 and 3): usb_cam with the
+  cell calibration, apriltag_ros with the tag configuration exposed as launch
+  arguments, and the camera mounting transform.</description>
+  <maintainer email="hy776006@igmr.rwth-aachen.de">training</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>usb_cam</depend>
+
+  <!-- All started by the launch files in this package but never declared, so
+       a clean machine built fine and then failed at launch time. -->
+  <exec_depend>apriltag_ros</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <!-- Optional: only needed with rectify:=true. -->
+  <exec_depend>image_proc</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

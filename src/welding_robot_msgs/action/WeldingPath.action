@@ -1,0 +1,46 @@
+# Plan and execute a taught welding path on the UR arm.
+#
+# The whole path travels in a single goal so that the server can stream
+# per-waypoint feedback and so that a cancel request stops the *path*, not
+# just one segment.
+#
+# ---------------------------------------------------------------------------
+# Goal
+# ---------------------------------------------------------------------------
+
+# Cartesian goal poses for the tool link, in execution order.
+# PoseStamped (not bare floats) so header.frame_id travels with the data and a
+# pose can never be silently interpreted in the wrong frame.
+geometry_msgs/PoseStamped[] waypoints
+
+# Motion primitive used to reach waypoints[i].
+# Either empty (every segment defaults to LINEAR) or exactly len(waypoints).
+TrajectoryType[] segment_types
+
+# Auxiliary pose for arc segments: the centre point (CIRCLE_WITH_CENTER) or a
+# point on the arc (CIRCLE_WITH_INTERIM) for waypoints[i].
+# Either empty or exactly len(waypoints). Entries for non-arc segments are ignored.
+geometry_msgs/PoseStamped[] auxiliary_poses
+
+# Joint velocity / acceleration scaling, both in (0.0, 1.0].
+# 0.2 is the value the safety brief requires for first motions on real hardware.
+float64 velocity_scaling 0.2
+float64 acceleration_scaling 0.2
+
+---
+# ---------------------------------------------------------------------------
+# Result
+# ---------------------------------------------------------------------------
+
+bool success
+string message              # human-readable reason, always populated on failure
+int32 waypoints_completed   # how far the path got before success/abort/cancel
+
+---
+# ---------------------------------------------------------------------------
+# Feedback
+# ---------------------------------------------------------------------------
+
+int32 current_waypoint      # 1-based index of the waypoint just reached
+int32 total_waypoints
+string status               # "planning" | "executing" | "reached"

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Task 4 - populate the MoveIt planning scene.
+
+  Assumes the robot stack is already running:
+    ros2 launch robot_launcher launch_robot.launch.xml
+    ros2 launch robot_environment scene_setup.launch.xml
+
+  Verify, do not assume: in RViz enable Scene Geometry, then deliberately plan
+  a motion into the plate. MoveIt must REFUSE to plan.
+-->
+<launch>
+  <arg name="ur_type"          default="ur7e"/>
+  <arg name="tool_link"        default="tool0"/>
+  <arg name="attach_nozzle"    default="true"/>
+  <arg name="add_ground_plate" default="true"/>
+  <arg name="ground_frame"     default="base_link"/>
+
+  <node pkg="robot_environment" exec="scene_setup" name="scene_setup" output="screen">
+    <param name="ur_type"          value="$(var ur_type)"/>
+    <param name="tool_link"        value="$(var tool_link)"/>
+    <param name="attach_nozzle"    value="$(var attach_nozzle)"/>
+    <param name="add_ground_plate" value="$(var add_ground_plate)"/>
+    <param name="ground_frame"     value="$(var ground_frame)"/>
+  </node>
+</launch>

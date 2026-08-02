@@ -1,0 +1,32 @@
+# colcon output. Never commit these: install/ contains the *generated* copy of
+# welding_robot_msgs, so a stale one shadows the real definition and every
+# AttributeError from the original interface mismatch comes straight back.
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Run logs and bag recordings
+_doc/
+*.log
+rosbag2_*/
+*.db3
+
+# Course material archive — kept outside the repo, see docs/course/
+*.zip
+*.rar
+*.mp4
+
+# OS
+.DS_Store
+Thumbs.db
