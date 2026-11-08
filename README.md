@@ -5,16 +5,9 @@ course project: teach a welding path point-by-point by holding an AprilTag
 over a plate, then plan and execute that path on a Universal Robots arm with
 MoveIt 2.
 
-> **Status.** The project as handed in did not run. The action interface and
-> the code that used it described two different messages, the motion server
-> segfaulted on exit, the teaching node was a stub that exited before its goal
-> was ever transmitted, and the combined launch file used ROS 1 substitution
-> syntax. All of that is fixed. Every change, with the reason it was needed,
-> is in **[FIXES.md](docs/FIXES.md)**.
->
 > Run `python3 tools/check_workspace.py` before you build. It needs nothing but
-> a Python interpreter and it currently passes — see
-> [Check it before you build it](#check-it-before-you-build-it) for what that
+> a Python interpreter — see
+> [Check it before you build it](#check-it-before-you-build-it) for what it
 > does and does not prove.
 
 ---
@@ -108,7 +101,7 @@ subtracts the nozzle length itself. The frame exists so you can *see* and
 | Package | Type | What it is |
 |---|---|---|
 | **`welding_robot_msgs`** | `ament_cmake` | The interface contract: `WeldingPath.action` and `TrajectoryType.msg`. Agree this first and the two halves of the team can work in parallel. |
-| **`welding_common`** | `ament_python` | Shared, node-free library: the MoveIt configuration dictionary, quaternion helpers, and an STL loader. New — see [FIXES.md](docs/FIXES.md), item F35. |
+| **`welding_common`** | `ament_python` | Shared, node-free library: the MoveIt configuration dictionary, quaternion helpers, and an STL loader. |
 | **`robot_launcher`** | `ament_cmake` | `launch_robot.launch.xml` (Task 1: driver + MoveIt) and `welding.launch.xml` (Task 7: the whole system, one command). |
 | **`camera_bringup`** | `ament_cmake` | `webcam.launch.xml` (Task 2) and `track_apriltag.launch.xml` (Task 3), plus the camera calibration and the mounting transform. |
 | **`robot_environment`** | `ament_python` | `scene_setup` node (Task 4): the ground plate as a world collision object, the welding nozzle attached to the flange. |
@@ -122,30 +115,15 @@ Outside `src/`:
 | Path | What it is |
 |---|---|
 | `tools/check_workspace.py` | Static consistency checker, no ROS required — see [below](#check-it-before-you-build-it) |
-| `tools/test_check_workspace.py` | Self-test: reintroduces each original bug and asserts the checker catches it |
-| `docs/FIXES.md` | Every defect found and fixed, with the reason it was needed |
-| `docs/course/` | The IGMR ROS 2 course notes this project was built for — see below |
+| `tools/test_check_workspace.py` | Self-test: injects known faults and asserts the checker catches each one |
 
-The original `_doc/log.txt` and `_doc/test.log` run logs are the evidence behind
-[FIXES.md](docs/FIXES.md) F06 (`[ros2run]: Segmentation fault`). They are build
-artefacts rather than source, so they are kept outside the repository in
-`_archive/ROS/` rather than committed.
+### Course context
 
-### Course documentation
-
-The workspace is the group project for the IGMR ROS 2 (Jazzy) course at RWTH
-Aachen. The written course material lives in `docs/course/`:
-
-| Document | What's in it |
-|---|---|
-| [`00_Course_Map_and_Resource_Index.md`](docs/course/00_Course_Map_and_Resource_Index.md) | What is in the course archive, lecture by lecture, and — importantly — what is *not* |
-| [`ROS2_Course_Study_Guide.md`](docs/course/ROS2_Course_Study_Guide.md) | The concepts, in the order the course introduces them |
-| [`ROS2_Exercise_Solutions.md`](docs/course/ROS2_Exercise_Solutions.md) | Complete runnable solutions for every exercise |
-| [`ROS2_Errata_and_Reference.md`](docs/course/ROS2_Errata_and_Reference.md) | Corrections where the slides and exercise sheets disagree |
-| [`ROS2_Welding_Project_Guide.md`](docs/course/ROS2_Welding_Project_Guide.md) | The project brief (Tasks 0–7) that this workspace implements |
-
-The original course archive (slides, PDFs, the reference video — ~190 MB) is not
-in the repository; it is kept in `_archive/ROS/course-material/`.
+The workspace is the group project of the IGMR ROS 2 (Jazzy) course at RWTH
+Aachen. The course tasks map onto the launch files and nodes above: Task 1
+brings up the arm and MoveIt, Tasks 2–3 the camera and tag detection, Task 4
+the planning scene, Tasks 5–6 the motion server and the teaching node, and
+Task 7 runs the whole system with one command.
 
 ## Prerequisites
 
@@ -170,8 +148,8 @@ and the only thing that works is `PTP`.
 
 `ros-jazzy-image-proc` is optional — only needed with `rectify:=true`.
 
-Once the sources are in place, let `rosdep` do the rest. This is exactly why
-the `package.xml` files were made honest:
+Once the sources are in place, let `rosdep` do the rest — every package
+declares its dependencies in its `package.xml`:
 
 ```bash
 cd ~/ws_igmr
@@ -187,7 +165,7 @@ python3 tools/test_check_workspace.py     # prove the checker still works
 ```
 
 A `colcon build` on a machine with the full UR/MoveIt stack is the real test,
-but most of the bugs this project actually had were *consistency* bugs, and
+but many integration errors in a ROS workspace are *consistency* errors, and
 consistency is checkable without a robot: an entry point that names a function
 that does not exist, a launch file that passes an argument nobody declares, an
 `.action` field the code reads under a different name. Those cost hours to find
@@ -209,8 +187,8 @@ The checker reads the workspace and reports:
 | C15 | No stale `install/` shadowing a changed interface |
 
 `tools/test_check_workspace.py` is the part that makes the green tick worth
-something: each test copies the workspace, **reintroduces one of the original
-bugs**, and asserts the checker catches it. A checker that cannot fail is not
+something: each test copies the workspace, **injects one known fault**, and
+asserts the checker catches it. A checker that cannot fail is not
 evidence of anything.
 
 **What this does not prove.** It is static analysis. It cannot tell you whether
@@ -233,8 +211,7 @@ rebuilding. Interfaces (`welding_robot_msgs`) still need a rebuild when
 changed.
 
 `build/`, `install/` and `log/` are **not** in version control (see
-`.gitignore`), and the stale ones from the original build have been deleted.
-That matters more than it sounds: `install/` holds the *generated* copy of
+`.gitignore`). That matters more than it sounds: `install/` holds the *generated* copy of
 `welding_robot_msgs`, so sourcing an old one after the `.action` has changed
 makes Python import the old message definition. The fields the nodes read then
 do not exist, every goal dies with `AttributeError`, and nothing about the
@@ -373,7 +350,7 @@ Work down this list; it is ordered by how often each one is the answer.
 
 **Before anything else, run `python3 tools/check_workspace.py`.** It takes a
 second and rules out the entire class of "the files disagree with each other"
-problems, which is what most of the entries below used to be.
+problems.
 
 **`ros2 launch` says "package not found"** — you did not source the workspace,
 or the package failed to build. `source install/setup.bash`, then
@@ -417,10 +394,9 @@ uncalibrated or you are feeding the raw image to the detector. Check
 that includes `webcam.launch.xml` *and* launched the camera separately.
 `track_apriltag.launch.xml` already starts the camera.
 
-**The process dies with `[ros2run]: Segmentation fault`** — that was the
-original teardown bug and is fixed. If it comes back, something is destroying
-a node after `rclpy.shutdown()`, or MoveItPy is outliving the rclpy context.
-See [FIXES.md](docs/FIXES.md), item F06.
+**The process dies with `[ros2run]: Segmentation fault` on exit** — something
+is destroying a node after `rclpy.shutdown()`, or MoveItPy is outliving the
+rclpy context. Tear down in the reverse order of creation.
 
 **General debugging order**, which answers about ninety per cent of problems:
 

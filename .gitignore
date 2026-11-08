@@ -22,7 +22,7 @@ _doc/
 rosbag2_*/
 *.db3
 
-# Course material archive — kept outside the repo, see docs/course/
+# Course material and media archives — kept outside the repository
 *.zip
 *.rar
 *.mp4

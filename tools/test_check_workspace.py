@@ -3,7 +3,7 @@
 
 A checker that always passes is worse than no checker: it produces confidence
 without evidence. So each test copies the workspace to a temporary directory,
-reintroduces one of the bugs the project actually had, and asserts that the
+injects one known fault, and asserts that the
 checker notices. If a check ever stops working, one of these goes red.
 
 The last test asserts that the workspace as committed is clean, which is the
@@ -80,7 +80,7 @@ def test_c01_catches_a_syntax_error() -> None:
 
 
 def test_c03_catches_ros1_substitution() -> None:
-    """F07: ``$(arg ...)`` is ROS 1 and is a parse error in ROS 2."""
+    """``$(arg ...)`` is ROS 1 and is a parse error in ROS 2."""
     root = sandbox()
     path = os.path.join(
         root, "src", "robot_environment", "launch", "safety.launch.xml"
@@ -98,7 +98,7 @@ def test_c04_catches_an_undeclared_variable() -> None:
 
 
 def test_c05_catches_an_include_from_the_wrong_package() -> None:
-    """F08: track_apriltag.launch was included from apriltag_ros, not camera_bringup."""
+    """track_apriltag.launch was included from apriltag_ros, not camera_bringup."""
     root = sandbox()
     path = os.path.join(
         root, "src", "robot_environment", "launch", "safety.launch.xml"
@@ -119,7 +119,7 @@ def test_c06_catches_an_argument_the_include_does_not_accept() -> None:
 
 
 def test_c07_catches_a_renamed_entry_point() -> None:
-    """F44: the launch files and setup.py must agree on executable names."""
+    """the launch files and setup.py must agree on executable names."""
     root = sandbox()
     path = os.path.join(root, "src", "ur_mover", "setup.py")
     edit(path, "'welding_path_server = ", "'move_ur_action_server = ")
@@ -134,7 +134,7 @@ def test_c08_catches_a_missing_entry_point_function() -> None:
 
 
 def test_c09_catches_an_uninstalled_launch_directory() -> None:
-    """F12: setup.py installed meshes/ but not launch/."""
+    """setup.py installed meshes/ but not launch/."""
     root = sandbox()
     path = os.path.join(root, "src", "robot_environment", "setup.py")
     edit(
@@ -153,7 +153,7 @@ def test_c10_catches_a_parameter_the_node_never_declares() -> None:
 
 
 def test_c11_catches_the_original_interface_mismatch() -> None:
-    """F01/F02/F03: the action definition and the code drifted apart."""
+    """the action definition and the code drifted apart."""
     root = sandbox()
     path = os.path.join(
         root, "src", "welding_robot_msgs", "action", "WeldingPath.action"
@@ -163,7 +163,7 @@ def test_c11_catches_the_original_interface_mismatch() -> None:
 
 
 def test_c11_catches_a_missing_trajectory_type_constant() -> None:
-    """F03: the code compared against TrajectoryType.PTP, which never existed."""
+    """the code compared against TrajectoryType.PTP, which never existed."""
     root = sandbox()
     path = os.path.join(root, "src", "welding_robot_msgs", "msg", "TrajectoryType.msg")
     edit(path, "uint8 LINEAR = 1", "uint8 LIN = 1")
@@ -171,7 +171,7 @@ def test_c11_catches_a_missing_trajectory_type_constant() -> None:
 
 
 def test_c12_catches_a_todo_manifest() -> None:
-    """F45: every package.xml used to say 'TODO: License declaration'."""
+    """a package.xml that still says 'TODO: License declaration' must fail."""
     root = sandbox()
     path = os.path.join(root, "src", "welding_common", "package.xml")
     edit(path, "<license>Apache-2.0</license>", "<license>TODO</license>")
@@ -179,7 +179,7 @@ def test_c12_catches_a_todo_manifest() -> None:
 
 
 def test_c13_catches_an_undeclared_dependency() -> None:
-    """F41: imports that package.xml never mentions break rosdep on a clean machine."""
+    """imports that package.xml never mentions break rosdep on a clean machine."""
     root = sandbox()
     path = os.path.join(root, "src", "ur_mover", "package.xml")
     edit(path, "<depend>std_srvs</depend>", "")

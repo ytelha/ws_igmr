@@ -10,21 +10,21 @@ What it checks, and why each one earned its place:
 ===  ============================================================
 C01  Every Python file compiles.
 C02  Every XML file is well-formed.
-C03  No ROS 1 ``$(arg ...)`` substitutions in ROS 2 launch files (F07).
+C03  No ROS 1 ``$(arg ...)`` substitutions in ROS 2 launch files.
 C04  Every ``$(var X)`` resolves to an ``<arg>``/``<let>`` in the same file.
 C05  ``<include file="$(find-pkg-share P)/...">`` resolves to a real file in
-     a real package, and that file is actually installed by P (F08, F12).
+     a real package, and that file is actually installed by P.
 C06  Every ``<arg>`` passed into an include is declared by the included file.
-C07  ``<node pkg exec>`` names an executable the package really installs (F44).
+C07  ``<node pkg exec>`` names an executable the package really installs.
 C08  Every ``console_scripts`` entry point points at a real ``module:function``.
 C09  Every directory a package ships (launch/, config/, meshes/) is installed
-     by its setup.py or CMakeLists.txt (F12).
+     by its setup.py or CMakeLists.txt.
 C10  Every ``<param>`` set on an in-workspace node is declared by that node.
 C11  Field names read off action/message objects exist in the .action/.msg
-     definitions (F01, F02, F03).
+     definitions.
 C12  Manifests are complete: no TODOs, license set, build_type matches the
-     build files that are present (F45).
-C13  Every ROS package imported by a node is declared in its package.xml (F41).
+     build files that are present.
+C13  Every ROS package imported by a node is declared in its package.xml.
 C14  usb_cam launch defaults agree with the calibration YAML, so the camera
      loads its intrinsics without the warning the brief forbids.
 C15  No stale colcon output shadowing the sources.
@@ -557,7 +557,7 @@ def check_launch_files(
                 report.ok("C05", f"{launch.rel} -> {package_name}{sub_path}")
             elif package_name in KNOWN_EXTERNAL_PACKAGES:
                 # The file cannot be verified inside an apt package, but the
-                # specific mistake F08 made can: asking a third-party package
+                # typical mistake can: asking a third-party package
                 # for a launch file that lives in this workspace. That one
                 # resolves to a path which simply does not exist.
                 basename = os.path.basename(sub_path)
