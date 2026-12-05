@@ -5,6 +5,8 @@ course project: teach a welding path point-by-point by holding an AprilTag
 over a plate, then plan and execute that path on a Universal Robots arm with
 MoveIt 2.
 
+The workspace passed **123 static checks across seven ROS packages** for teaching and replaying a weld path. The checker also passed all 15 of its regression cases. A measured tool-path error or a completed weld count would require an arm trial. [Workspace checker](tools/check_workspace.py) · [Regression cases](tools/test_check_workspace.py)
+
 > Run `python3 tools/check_workspace.py` before you build. It needs nothing but
 > a Python interpreter — see
 > [Check it before you build it](#check-it-before-you-build-it) for what it
